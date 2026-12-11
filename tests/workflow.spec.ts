@@ -142,6 +142,26 @@ test("Potential toggle filters the candidate list", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("toolbar Export downloads only the filtered candidates as CSV", async ({
+  page,
+}) => {
+  await sample(page);
+  await page.getByRole("switch", { name: "Potential: Alex Morgan" }).click();
+  await page.getByRole("button", { name: /^Potential only/ }).click();
+  const exportButton = page.getByRole("button", {
+    name: "Export 1 shown candidates as CSV",
+  });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    exportButton.click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.csv$/);
+  const csv = await (await download.createReadStream()).toArray();
+  const text = Buffer.concat(csv).toString("utf8");
+  expect(text).toContain("Alex Morgan");
+  expect(text).not.toContain("Riley Park");
+});
+
 test("applications board moves a card with the keyboard", async ({ page }) => {
   await sample(page);
   await page.getByRole("button", { name: /^Applications/ }).click();

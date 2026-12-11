@@ -588,7 +588,6 @@ function Workspace() {
                   onOpen={(id) => void open("candidates", id)}
                   onCreate={() => void startCreate("candidates")}
                   onImport={() => void showImport("vendor")}
-                  onExport={() => void download("candidates")}
                   onSample={() => void sample()}
                 />
               ) : page === "jobs" ? (

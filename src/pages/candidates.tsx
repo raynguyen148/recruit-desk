@@ -95,14 +95,12 @@ export default function Candidates({
   onOpen,
   onCreate,
   onImport,
-  onExport,
   onSample,
 }: {
   data: Dataset;
   onOpen: (id: string) => void;
   onCreate: () => void;
   onImport: () => void;
-  onExport: () => void;
   onSample: () => void;
 }) {
   const [search, setSearch] = useState("");
@@ -263,8 +261,8 @@ export default function Candidates({
         );
     });
   }
-  function exportSelected() {
-    const records = chosen();
+  /** CSV of the given records; the toolbar passes the filtered, sorted list. */
+  function exportCSV(records: Candidate[]) {
     downloadText(
       toCSV(
         records.map((c) => ({
@@ -289,6 +287,13 @@ export default function Candidates({
       "text/csv;charset=utf-8",
     );
     toast.success(`Exported ${records.length} candidates`);
+  }
+  async function exportFiltered() {
+    if (!(await flush())) {
+      toast.error("Resolve unsaved changes before exporting.");
+      return;
+    }
+    exportCSV(rows);
   }
   async function removeSelected() {
     setBulkBusy(true);
@@ -400,8 +405,10 @@ export default function Candidates({
           </Button>
           <Button
             variant="outline"
-            onClick={onExport}
-            aria-label="Export candidates JSON"
+            onClick={() => void exportFiltered()}
+            disabled={rows.length === 0}
+            aria-label={`Export ${rows.length} shown candidates as CSV`}
+            title="Download the candidates shown with the current tab, filters and sort as CSV"
           >
             <Download size={16} />
             <span className="hide-small">Export</span>
@@ -526,7 +533,11 @@ export default function Candidates({
               <Link2 size={14} />
               Add to job
             </Button>
-            <Button variant="outline" size="sm" onClick={exportSelected}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => exportCSV(chosen())}
+            >
               <FileSpreadsheet size={14} />
               Export CSV
             </Button>
