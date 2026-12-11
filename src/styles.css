@@ -4446,3 +4446,24 @@ th:last-child {
   min-height: 32px;
   font-size: 12px;
 }
+
+/* Potential quick filter: one-click toggle beside Filters, amber like the flag. */
+.toolbar .btn-group .potential-filter {
+  height: 36px;
+  min-height: 36px;
+}
+.toolbar .btn-group .potential-filter.active {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.potential-filter.active svg {
+  fill: currentColor;
+}
+.potential-filter .filter-count {
+  background: var(--surface-hover);
+  color: var(--muted);
+}
+.potential-filter.active .filter-count {
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  color: var(--amber);
+}

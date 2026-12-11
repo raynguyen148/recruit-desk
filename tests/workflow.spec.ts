@@ -119,6 +119,29 @@ test("Screened and Potential toggle per row and in bulk", async ({ page }) => {
   );
 });
 
+test("Potential toggle filters the candidate list", async ({ page }) => {
+  await sample(page);
+  await page.getByRole("switch", { name: "Potential: Alex Morgan" }).click();
+  const toggle = page.getByRole("button", { name: /^Potential only/ });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Alex Morgan", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Riley Park", exact: true }),
+  ).toHaveCount(0);
+  for (const row of await page
+    .getByRole("switch", { name: /^Potential:/ })
+    .all())
+    await expect(row).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(
+    page.getByRole("button", { name: "Riley Park", exact: true }),
+  ).toBeVisible();
+});
+
 test("applications board moves a card with the keyboard", async ({ page }) => {
   await sample(page);
   await page.getByRole("button", { name: /^Applications/ }).click();

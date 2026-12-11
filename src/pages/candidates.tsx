@@ -12,6 +12,7 @@ import {
   Link2,
   ExternalLink,
   Linkedin,
+  Star,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Select } from "../components/ui/select";
@@ -110,6 +111,7 @@ export default function Candidates({
   const [location, setLocation] = useState("");
   const [skill, setSkill] = useState("");
   const [pay, setPay] = useState("");
+  const [potentialOnly, setPotentialOnly] = useState(false);
   const [filters, setFilters] = useState(false);
   const [sort, setSort] = useState({ key: "name", desc: false });
   const [page, setPage] = useState(1);
@@ -126,6 +128,7 @@ export default function Candidates({
       setLocation("");
       setSkill("");
       setPay("");
+      setPotentialOnly(false);
       setSearch("");
     });
   // Filter values are folded so "react" and "React", or "Ha Noi" and "Hà Nội", merge.
@@ -161,6 +164,7 @@ export default function Candidates({
       .filter(
         (c) =>
           (!status || c.status === status) &&
+          (!potentialOnly || c.potential) &&
           (!location || fold(c.location) === location) &&
           (!skill || c.skills.some((x) => fold(x) === skill)) &&
           matchesSalary(c.salary, pay) &&
@@ -180,8 +184,21 @@ export default function Candidates({
           candidateCollator.compare(value(a), value(b)) * (sort.desc ? -1 : 1)
         );
       });
-  }, [data.candidates, query, status, location, skill, pay, sort, searchText]);
-  useEffect(() => setPage(1), [query, status, location, skill, pay]);
+  }, [
+    data.candidates,
+    query,
+    status,
+    potentialOnly,
+    location,
+    skill,
+    pay,
+    sort,
+    searchText,
+  ]);
+  useEffect(
+    () => setPage(1),
+    [query, status, potentialOnly, location, skill, pay],
+  );
   useEffect(
     () =>
       setPage((p) =>
@@ -204,6 +221,10 @@ export default function Candidates({
     page * data.settings.pageSize,
   );
   const statusCounts = countBy(data.candidates, (c) => c.status);
+  // Potential count follows the active status tab, so the badge predicts the result.
+  const potentialCount = data.candidates.filter(
+    (c) => c.potential && (!status || c.status === status),
+  ).length;
   const ids = useMemo(() => rows.map((c) => c.id), [rows]);
   const selection = useSelection(ids);
   const pageIds = visible.map((c) => c.id);
@@ -329,6 +350,7 @@ export default function Candidates({
             current={() => ({
               search,
               status,
+              potential: potentialOnly ? "1" : "",
               location,
               skill,
               pay,
@@ -338,6 +360,7 @@ export default function Candidates({
               void change(() => {
                 setSearch(s.search ?? "");
                 setStatus(s.status ?? "");
+                setPotentialOnly(s.potential === "1");
                 setLocation(s.location ?? "");
                 setSkill(s.skill ?? "");
                 setPay(s.pay ?? "");
@@ -346,6 +369,20 @@ export default function Candidates({
               })
             }
           />
+          <Button
+            variant="outline"
+            aria-pressed={potentialOnly}
+            aria-label={`Potential only, ${potentialCount} candidates`}
+            title="Show only candidates marked Potential"
+            onClick={() => void change(() => setPotentialOnly(!potentialOnly))}
+            className={
+              potentialOnly ? "potential-filter active" : "potential-filter"
+            }
+          >
+            <Star size={14} aria-hidden="true" />
+            <span className="hide-small">Potential</span>
+            <span className="filter-count">{potentialCount}</span>
+          </Button>
           <Button
             variant="outline"
             onClick={() => setFilters(!filters)}
